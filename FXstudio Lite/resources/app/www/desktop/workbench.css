@@ -1,0 +1,186 @@
+/* Panel-based desktop shell. Canvas artwork and project data keep their own styles. */
+body.fx-desktop:not([data-palette]),body.fx-desktop[data-palette=ocean] {
+  --bg:#202124;--bg2:#27282c;--bg3:#303136;--text:#d9dce3;--mut:#989da8;--mut2:#737986;
+  --card:#292b30;--card2:#34363d;--line:#35373e;--line2:#444750;
+  --ui-bg:#202124;--ui-surface:#282a2e;--ui-raised:#32343b;--ui-edge:#41444c;
+  --ui-light:#8fafff;--ui-selected:#303d59;--ui-soft:#2a3345;
+  --a1:#9ab8ff;--a2:#9ab8ff;--acc:#6999f0;
+}
+body.fx-desktop {
+  --ed-bg:var(--ui-bg);--ed-surface:var(--ui-surface);--ed-row:var(--ui-raised);--ed-border:var(--ui-edge);--ed-light:var(--ui-light);--ed-selected:var(--ui-selected);--ed-soft:var(--ui-soft);
+  --r:4px;--pc-sidebar:166px;--pc-top:48px;
+  font-family:'Segoe UI',Arial,sans-serif!important;font-size:13px;
+}
+.fx-desktop::before{display:none}
+.fx-desktop :is(button,input,textarea,select){font-family:'Segoe UI',Arial,sans-serif!important}
+.fx-desktop #app.ready{background:#18191c}
+.fx-desktop #app.ready>.top{padding:0 14px;gap:8px;background:#25262a;border-bottom-color:#111215}
+.fx-desktop .pc-page-title{font-size:13px;font-weight:600;letter-spacing:0;color:#b7caff;border-bottom:2px solid #82aaff;align-self:stretch;display:flex;align-items:center;padding:0 6px}
+.fx-desktop #app.ready>.tabbar{background:#25262a;border-right:1px solid #111215;padding:0 7px 12px;gap:2px}
+.fx-desktop .pc-logo{font-size:15px;gap:8px;margin-bottom:18px;padding:0 7px;color:#e7e8ee;letter-spacing:-.3px}
+.fx-desktop .pc-logo img{width:27px;height:27px;border-radius:4px}
+.fx-desktop #app.ready>.tabbar .tab{min-height:36px;padding:7px 10px;border-radius:3px;font-size:12px;font-weight:400;color:#a9adb8}
+.fx-desktop #app.ready>.tabbar .tab .ic{width:16px;height:16px}
+.fx-desktop #app.ready>.tabbar .tab.on{background:#343c50;color:#c8d9ff;border:1px solid #475a7f;box-shadow:inset 2px 0 #8eafff}
+.fx-desktop #app.ready>.tabbar .tab:hover:not(.on){background:#303238}
+.fx-desktop .view{padding:14px;max-width:none}
+.fx-desktop :is(.btn,.btn.sm,.btn.big,.ib,.inp,.chip,.seg,.seg button){border-radius:3px;box-shadow:none}
+.fx-desktop .btn{font-size:12px;font-weight:500;height:34px;min-height:32px;padding-inline:12px;transition:background .12s;border:1px solid #454850;background:#34363d}
+.fx-desktop .btn.sm{height:30px;min-height:30px;font-size:12px}
+.fx-desktop .btn.primary{background:#547bbd;border:1px solid #779ee1;color:#fff;box-shadow:none}
+.fx-desktop .btn.primary:hover{background:#638bce}
+.fx-desktop .btn.ghost:hover{background:#3d4048}
+.fx-desktop .btn .ic{width:16px;height:16px}
+.fx-desktop .ib{width:32px;height:32px;border-radius:3px;background:#34363d}
+.fx-desktop .ib .ic{width:17px;height:17px}
+.fx-desktop .inp{height:34px;font-size:12px;background-color:#1d1e22;border-color:#41444c;border-radius:3px}
+.fx-desktop .inp:focus{outline:1px solid #82aaff;border-color:#82aaff;background-color:#23252b}
+.fx-desktop .inp.search{background-color:#1d1e22;background-position:10px center;background-size:16px;padding-left:33px}
+.fx-desktop :is(button,a,input,select):focus-visible{outline:2px solid #8fafff;outline-offset:2px}
+.fx-desktop .sheet-wrap:not(.full)>.sheet{border-radius:5px;border-color:#555963;background:#25262a;box-shadow:0 20px 70px #0009}
+.fx-desktop .sheet-head{background:#2c2d32;border-bottom:1px solid #111215}
+.fx-desktop .sheet-title{font-size:13px;font-weight:600}
+.fx-desktop .sheet-body{background:#25262a}
+.fx-desktop .sheet-bg{backdrop-filter:none;background:#0008}
+.fx-desktop :is(.settings-category,.fx-update-summary,.fx-sound-selected,.fx-sound-choice,.fx-export-presets,.pc-folder-path,.pc-studio-left,.pc-export-sheet .fmt){border-radius:4px}
+.fx-desktop .fx-update-summary b{font-size:18px}
+.fx-desktop .fx-update-button{min-height:30px}
+.fx-desktop .fx-update-button.has-update{color:#bcd4ff;border-color:#7b9ed6}
+.fx-desktop .fx-autosave-status{font-size:11px;color:#9fb8a9}
+.fx-desktop .fx-recovery-banner{padding:10px 12px;margin:0 0 8px;border-radius:3px;background:#29332f;border-color:#43584d;gap:12px;flex:none}
+.fx-desktop .fx-recovery-info strong{font-size:12px;font-weight:600}
+.fx-desktop .fx-recovery-info p{font-size:11px;margin:3px 0}
+.fx-desktop .fx-recovery-info small{font-size:10px}
+.fx-desktop .fx-recovery-actions .btn{height:28px;min-height:28px;font-size:11px}
+/* Library: independently scrolling browser and persistent metadata panel. */
+.fx-desktop [data-v=fx].view{display:flex;flex-direction:column;height:100%;min-height:0;padding:8px;overflow:hidden}
+.fx-desktop .fx-library-heading{padding:0 10px;height:42px;flex:none;background:#2b2d32;border:1px solid #121316;border-bottom:0;gap:12px}
+.fx-desktop .fx-library-heading>div{display:flex;align-items:center;gap:12px;min-width:0}
+.fx-desktop .fx-library-heading b{font-size:13px;line-height:1.4;font-weight:500;letter-spacing:0}
+.fx-desktop .fx-library-heading .fx-library-eyebrow{font-size:9px;letter-spacing:1px;display:inline-block;margin:0;color:#a8bbdf;border:1px solid #566581;padding:2px 5px;border-radius:2px}
+.fx-desktop .fx-library-heading .btn{height:26px;min-height:26px;font-size:11px;background:transparent}
+.vm-catalog-workspace{display:grid;grid-template-columns:minmax(0,1fr) 246px;flex:1;min-height:0;border:1px solid #121316;gap:5px;background:#191a1d}
+.vm-catalog-browser{display:flex;flex-direction:column;min-height:0;min-width:0;background:#242529;overflow:hidden}
+.vm-catalog-toolbar{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #18191c;background:#2b2d32;flex:none}
+.vm-catalog-toolbar .search{min-width:0;flex:1;min-height:32px!important;height:32px!important;border-radius:3px!important;font-size:12px!important}
+.vm-layout-switch{display:flex;flex:none;border:1px solid #484b54;border-radius:3px;overflow:hidden}
+.vm-layout-button{display:grid;place-items:center;width:31px;height:28px;color:#a9adb7;background:#282a2f}
+.vm-layout-button+button{border-left:1px solid #484b54}
+.vm-layout-button .ic{width:16px;height:16px}
+.vm-layout-button[aria-pressed=true]{background:#3d5277;color:#c5d9ff}
+.fx-desktop .fx-library-tabs{flex:none;gap:2px;padding:7px 9px!important;margin:0;border-bottom:1px solid #15161a;scrollbar-width:thin;background:#292b30}
+.fx-desktop .fx-library-tabs .chip{height:28px;min-height:28px;font-size:11px;font-weight:400;border-radius:3px;padding:3px 9px;background:transparent;border:1px solid transparent;color:#a7acb7}
+.fx-desktop .fx-library-tabs .chip.on{background:#36425a;border-color:#5a7097;color:#d4e1ff}
+.fx-desktop .fxlist{flex:1;min-height:0;overflow:auto;padding:0 10px 12px;scrollbar-gutter:stable}
+.fx-desktop .fxlist>.grp-h{font-size:11px;font-weight:500;padding:11px 0;color:#a4aab5}
+.fx-desktop .fxlist>.grp-h small{font-size:10px;background:#34363c;border-radius:2px;padding:1px 5px}
+.fx-desktop .fxlist>.cards{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px}
+.fx-desktop .fx-library-tile>.card{border-radius:3px;border-color:#3e4149;background:#2b2d32;box-shadow:none!important;transition:border-color .1s}
+.fx-desktop .fx-library-tile.vm-inspected>.card{border-color:#87aaff;box-shadow:0 0 0 1px #87aaff!important}
+.fx-desktop .fx-library-tile>.card .c-body{padding:8px 9px;min-height:49px;text-align:left;display:flex;align-items:center}
+.fx-desktop .fx-library-tile>.card .c-body b{font-family:'Segoe UI',Arial,sans-serif;font-weight:500;font-size:12px;line-height:1.35;text-align:left}
+.fx-desktop .fx-library-tile>.card .c-body small{display:none}
+.fx-desktop .fx-library-tile>.card .thumb{aspect-ratio:4/5;border-radius:0;background:#191b22}
+.fx-desktop .fx-library-tile>.fx-collection-more{width:24px;height:24px;top:6px;left:6px;border-radius:3px;border-color:#666c7b;background:#20232ce8}
+.fx-desktop .fx-library-tile>.fx-collection-more .ic{width:15px;height:15px}
+.fx-desktop .fx-library-tile .thumb .dur{border-radius:2px;font-size:9px;padding:2px 4px}
+.vm-catalog-inspector{min-width:0;min-height:0;background:#282a2f;overflow:auto;border-left:1px solid #111215;scrollbar-width:thin}
+.vm-panel-caption{height:36px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid #16171a;background:#2d2f35;color:#b7cbf5;font-size:12px;font-weight:500;position:sticky;top:0;z-index:2}
+.vm-inspector-body{padding:14px}
+.vm-inspector-poster{aspect-ratio:4/3;position:relative;background:#191a1e;border:1px solid #3e424b;overflow:hidden}
+.vm-inspector-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vm-inspector-body h2{font-size:15px;font-weight:500;color:#e0e3eb;margin:16px 0 7px;line-height:1.4}
+.vm-effect-description{font-size:12px;line-height:1.65;color:#a2a8b4;margin:0 0 16px}
+.vm-effect-facts{display:grid;grid-template-columns:auto minmax(0,1fr);font-size:11px;gap:11px 12px;padding:14px 0;margin:0 0 16px;border-block:1px solid #41444b}
+.vm-effect-facts dt{color:#9299a7}.vm-effect-facts dd{margin:0;text-align:right;color:#d0d5df;overflow-wrap:anywhere}
+.vm-inspector-body>.btn{margin-bottom:8px;font-size:12px}
+.vm-inspector-note{font-size:11px;color:#8b93a2;line-height:1.7;padding:10px 0;margin:0}
+.vm-catalog-inspector> .vm-inspector-note{padding:14px}
+.vm-catalog-status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 10px;height:28px;flex:none;font-size:10px;color:#8e95a3;background:#292b30;border:1px solid #121316;border-top:0}
+.vm-catalog-count{color:#aebad1;font-variant-numeric:tabular-nums}
+.fx-desktop [data-layout=list] .fxlist>.cards{display:flex;flex-direction:column;gap:1px}
+.fx-desktop [data-layout=list] .fx-library-tile>.card{display:grid;grid-template-columns:52px minmax(0,1fr);height:60px;padding:3px;border-color:transparent;background:#2b2d32}
+.fx-desktop [data-layout=list] .fx-library-tile:nth-child(even)>.card{background:#27292d}
+.fx-desktop [data-layout=list] .fx-library-tile>.card .thumb{height:52px;aspect-ratio:1;width:52px}
+.fx-desktop [data-layout=list] .fx-library-tile>.card .c-body{padding:8px 42px 8px 12px;min-height:0}
+.fx-desktop [data-layout=list] .fx-library-tile>.fx-collection-more{left:auto;right:10px;top:18px}
+.fx-desktop [data-layout=list] .thumb :is(.dur,.badge,.fav){display:none}
+/* Effect workspace: preview and inspector remain on the existing resizable split. */
+body.fx-desktop .pc-editor>.sheet-head{min-height:46px;background:#2c2d32;border-bottom:1px solid #111215}
+body.fx-desktop .pc-editor .fx-edit.pc-workspace{background:#18191c}
+body.fx-desktop .pc-editor .fx-pv{position:relative;padding:44px 18px 14px;background:#1b1c20}
+body.fx-desktop .pc-editor .fx-pv::before{content:'Композиция';position:absolute;inset:0 0 auto;height:33px;border-bottom:1px solid #111215;background:#2b2d32;padding:8px 12px;color:#b7cbf5;font-size:12px}
+body.fx-desktop .pc-editor .fx-side{background:#282a2f;position:relative;padding-top:33px}
+body.fx-desktop .pc-editor .fx-side::before{content:'Параметры эффекта';position:absolute;inset:0 0 auto;height:33px;border-bottom:1px solid #111215;background:#2b2d32;padding:8px 12px;color:#b7cbf5;font-size:12px}
+body.fx-desktop .pc-editor .fx-params{padding:12px 16px 16px;--pc-inspector-gutter:16px}
+body.fx-desktop .pc-editor :is(.ed-toolbar,.ed-toolbar::before,.fx-foot){background:#282a2f}
+.fx-desktop .ed-row{border-color:#3b3e46}
+.fx-desktop .ed-row-title{font-size:12px}
+.fx-desktop :is(.ed-nav,.ed-tabs){gap:3px}
+.fx-desktop :is(.ed-nav button,.ed-tabs button,.ed-row button){border-radius:3px}
+body.fx-desktop .pc-editor .pc-preview .pc-preview-frame .pv-stage{border-radius:1px;box-shadow:0 0 0 1px #08090b}
+.fx-desktop .pc-splitter{background:#16171a;width:12px}
+.fx-desktop .pc-splitter::after{background:#505563;border-radius:1px}
+.fx-desktop .transport{background:#2b2d32;border:1px solid #41444b;border-radius:3px;padding:6px}
+.fx-desktop .transport .ib.play{background:#464d60;color:#dce6ff;border-radius:3px}
+.fx-desktop input[type=range]{accent-color:#8caeff}
+.fx-desktop input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(#8caeff,#8caeff) 0 0/var(--p) 100% no-repeat,#484d58}
+.fx-desktop input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4.5px;border-radius:2px;background:#b5caff;box-shadow:none}
+.fx-desktop :is(.card,.pcard,.settings-tips,.icell,.mcell,.tcell,.imcell,.settings-category-icon){border-radius:3px}
+.fx-desktop .view .sticky-bar{background:#25262a;border-bottom:1px solid #141518}
+.fx-desktop .view .hero{border-radius:3px;background:#2b303a;border-color:#434d61}
+.fx-desktop .view .cards{gap:9px}
+.fx-desktop .view .c-body b{font-size:12px;font-weight:500}
+.fx-desktop :is(.settings-list,.fx-sound-choices){gap:5px}
+.fx-desktop .settings-category{min-height:60px;padding:10px 12px;border-radius:3px}
+.fx-desktop .settings-category-copy b{font-size:12px;font-weight:500}
+.fx-desktop .settings-category-icon{width:30px;height:30px}
+.fx-desktop .settings-category-icon .ic{width:18px;height:18px}
+body.fx-desktop .pc-editor>.sheet-head>.sheet-title{font-size:13px;font-weight:500;letter-spacing:0}
+body.fx-desktop .pc-editor>.sheet-head>:is(.ib,.btn){border-radius:3px}
+body.fx-desktop .pc-editor :is(.ed-rows,.ed-nav-tab,.ed-picture,.ed-scene,.ed-time-button){border-radius:3px}
+body.fx-desktop .pc-editor .ed-rows{border-color:#41444c;background:#282a2f}
+body.fx-desktop .pc-editor .ed-row{min-height:46px;padding:7px 10px;gap:9px}
+body.fx-desktop .pc-editor .ed-row-title{font-size:12px;font-weight:400}
+body.fx-desktop .pc-editor .ed-row-value{font-size:10px;color:#9ea8bc}
+body.fx-desktop .pc-editor .ed-picture{width:25px;height:25px;background:transparent;color:#9aa8c4}
+body.fx-desktop .pc-editor .ed-picture .ed-glyph{width:19px;height:19px}
+body.fx-desktop .pc-editor .ed-section{margin-bottom:15px}
+body.fx-desktop .pc-editor .ed-section-title{padding:7px 0 5px;color:#b1bdd3;font-size:10px;letter-spacing:.7px}
+body.fx-desktop .pc-editor .ed-nav-tab{min-height:28px;padding:5px 9px;font-weight:400}
+body.fx-desktop .pc-editor .ed-search{border-radius:3px!important;height:32px!important;background:#1d1e22!important}
+body.fx-desktop .pc-editor .ed-search-clear{height:32px;width:32px}
+body.fx-desktop .pc-editor .fx-side>.fx-global-scene-controls{gap:7px;padding:10px 14px;background:#282a2f;border-color:#41444c}
+body.fx-desktop .pc-editor .fx-side>.fx-global-scene-controls>:is(.ed-scene,.ed-time-button){border-radius:3px;min-height:42px;background:#303238;border-color:#454850}
+body.fx-desktop .pc-editor .fx-sound-entry{height:30px!important}
+body.fx-desktop .pc-preview .direct-bar{border-radius:3px}
+body.fx-desktop .pc-preview .pc-scale-buttons{border-radius:3px!important}
+body.fx-desktop .pc-preview .pc-preview-scale :is(.pc-scale-step,.pc-scale-fit){border-radius:2px!important}
+.fx-desktop .sheet.pc-export-sheet .fmts .fmt{border-radius:3px}
+/* Override legacy inline rules only where they force rounded mobile controls. */
+body.fx-desktop.editor-ui-v3 .ed-effect-sheet :is(.ed-search,.ed-rows,.ed-nav-tab,.ed-scene,.ed-time-button){border-radius:3px!important}
+body.fx-desktop.editor-ui-v3 .ed-effect-sheet .ed-inspector .ed-row{min-height:46px!important;padding:7px 10px!important}
+body.fx-desktop.editor-ui-v3 .ed-effect-sheet .ed-inspector .ed-picture{width:25px!important;height:25px!important;border-radius:2px!important;background:transparent!important}
+body.fx-desktop .sheet-wrap:not(.full)>.sheet{border-radius:5px!important}
+/* Existing alternate palettes continue to colour the new panels. */
+/* Scene controls are shared by effects; legacy mobile rules must not size them. */
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:8px!important;padding:10px 14px!important;margin:0!important;align-items:stretch!important;background:var(--ed-surface)!important;border-bottom:1px solid var(--ed-border)!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls>:is(.ed-scene,.ed-time-button){display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;width:100%!important;height:48px!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid var(--ed-border)!important;border-radius:3px!important;background:var(--ed-row)!important;box-sizing:border-box!important;text-align:left!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls :is(.scene-ic,.ed-time-button>.ed-glyph:first-child){display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 20px!important;width:20px!important;height:20px!important;margin:0!important;padding:0!important;color:var(--ed-light)!important;background:none!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls :is(.scene-t,.ed-time-button>span:nth-child(2)){flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:3px!important;overflow:hidden!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls :is(.scene-t b,.ed-time-button small){font:500 12px/1.2 'Segoe UI',sans-serif!important;color:var(--text)!important;margin:0!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls :is(.scene-t small,.ed-time-button>span:nth-child(2)>span){display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font:400 11px/1.2 'Segoe UI',sans-serif!important;color:var(--mut)!important;margin:0!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls .fx-sound-entry{grid-column:1/-1!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0 10px!important;border-radius:3px!important;gap:9px!important;font-weight:400!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls>:is(.ed-scene,.ed-time-button):hover{background:var(--ed-selected)!important;border-color:var(--ed-light)!important}
+body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls>:is(.ed-scene,.ed-time-button):focus-visible{outline:2px solid var(--ed-light)!important;outline-offset:2px!important}
+@media(max-width:850px){body.fx-desktop.editor-ui-v3 .pc-editor .fx-global-scene-controls{grid-template-columns:minmax(0,1fr)!important}}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) :is(.vm-catalog-browser,.vm-catalog-inspector,.vm-inspector-body){background:var(--ui-surface)}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) :is(.vm-catalog-toolbar,.vm-panel-caption,.fx-library-heading,.vm-catalog-status,.fx-library-tabs){background:var(--ui-top);border-color:var(--ui-edge)}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) :is(.vm-layout-button,.fx-library-tile>.card){background:var(--ui-raised);border-color:var(--ui-edge)}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) :is(.vm-layout-button[aria-pressed=true],.fx-library-tabs .chip.on,.btn.primary){background:var(--ui-accent);border-color:var(--ui-light);color:#fff}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) :is(.vm-panel-caption,.vm-catalog-count,.vm-effect-facts dd){color:var(--ui-light)}
+body.fx-desktop[data-palette]:not([data-palette=ocean]) .fx-library-tile.vm-inspected>.card{border-color:var(--ui-light);box-shadow:0 0 0 1px var(--ui-light)!important}
+@media(max-width:1150px){.vm-catalog-workspace{grid-template-columns:minmax(0,1fr) 214px}.vm-inspector-body{padding:11px}.fx-desktop .fxlist>.cards{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}}
+@media(max-width:950px){body.fx-desktop{--pc-sidebar:58px}.fx-desktop .pc-logo{padding-inline:7px}.fx-desktop .pc-logo b{display:none}.fx-desktop #app.ready>.tabbar .tab{justify-content:center;padding:8px}.fx-desktop #app.ready>.tabbar .tab>span:not(.ic){display:none}.vm-catalog-workspace{grid-template-columns:minmax(0,1fr) 205px}.fx-desktop .fxlist>.cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}.vm-catalog-status>span:last-child{display:none}}
+@media(max-width:700px){.vm-catalog-workspace{grid-template-columns:minmax(0,1fr)}.vm-catalog-inspector{display:none}.fx-desktop .fx-library-heading b{font-size:12px}.fx-desktop .fx-library-heading .fx-library-eyebrow{display:none}.fx-desktop .fx-library-heading{padding-inline:8px}.fx-desktop .fx-recovery-banner{gap:8px}.fx-desktop .fx-library-heading>div{display:block}.fx-desktop #app.ready>.top{padding-inline:8px}.fx-desktop .pc-folder-button{display:none}}
+@media(prefers-reduced-motion:reduce){.fx-desktop *{scroll-behavior:auto}.fx-desktop .fx-library-tile>.card{transition:none}}
