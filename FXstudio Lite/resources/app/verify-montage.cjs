@@ -7,10 +7,11 @@ ff(['-f','lavfi','-i','color=c=red:s=320x180:r=30','-t','2','-c:v','libx264','-p
 ff(['-f','lavfi','-i','color=c=lime:s=320x180','-frames:v','1',path.join(dir,'green.png')]);
 ff(['-f','lavfi','-i','sine=frequency=600:sample_rate=48000','-t','1.5',path.join(dir,'tone.wav')]);
 let c;const checks=[];
+const launch=()=>qa.launch(process.argv[2]?{executable:path.resolve(process.argv[2]),packaged:true}:{});
 async function shot(name){await qa.wait(600);const image=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(image.data,'base64'));}
 async function field(label,value){await c.evaluate(`(()=>{const e=document.querySelector('input[aria-label=${JSON.stringify(label)}]');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));})()`);}
 (async()=>{try{
- await qa.launch();c=qa.connection();await c.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await launch();c=qa.connection();await c.call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await c.evaluate(`localStorage.removeItem('voxelmotion.montage.v1')`);await c.call('Page.reload',{ignoreCache:true});await qa.wait(2000);await c.evaluate(`while(BFX.ui.stack.length)BFX.ui.stack.at(-1).close();document.querySelector('[data-t=montage]').click()`);
  await c.evaluate(`BFX.montage.ready`);await shot('01-empty-editor');
  await c.call('Page.setInterceptFileChooserDialog',{enabled:true});await c.evaluate(`document.querySelector('[aria-label="Импорт материалов"]').click()`);
@@ -20,6 +21,9 @@ async function field(label,value){await c.evaluate(`(()=>{const e=document.query
  await c.evaluate(`(()=>{const m=BFX.montage;for(const a of m.assets)m.add(a.id);m.select(m.project.clips[1].id)})()`);await field('Длительность, с',1);
  await c.evaluate(`BFX.montage.select(BFX.montage.project.clips[0].id);BFX.montage.seek(1);BFX.montage.split()`);
  assert.equal(await c.evaluate(`BFX.montage.project.clips.length`),3);checks.push('Import actual MP4, PNG and WAV through the file chooser; trim and split clips');
+ await c.evaluate(`BFX.montage.remove()`);assert.equal(await c.evaluate(`BFX.montage.project.clips.length`),2);
+ await c.evaluate(`document.querySelector('.mt-timeline-tools button').click()`);assert.equal(await c.evaluate(`BFX.montage.project.clips.length`),3);
+ checks.push('Delete clip and undo restore the timeline');
  await c.evaluate(`BFX.montage.select(BFX.montage.project.audio[0].id)`);await field('Начало на таймлайне, с',.4);await field('Громкость, %',40);
  await c.evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Добавить текст');b.click()})()`);await field('Текст','Первый монтаж');await field('Начало, с',0);
  await c.evaluate(`BFX.montage.seek(.5)`);await qa.wait(350);await shot('02-timeline');
@@ -34,7 +38,9 @@ async function field(label,value){await c.evaluate(`(()=>{const e=document.query
  assert(rms(.65,1)>.01);assert(rms(.03,.25)<.005);
  checks.push('Real MP4 export decodes with consecutive red video and green image, timed audible music and correct duration');
  await c.evaluate(`while(BFX.ui.stack.length)BFX.ui.stack.at(-1).close();BFX.montage.save()`);
- const saved=await c.evaluate(`JSON.stringify(BFX.montage.project)`);await qa.stop();await qa.launch();c=qa.connection();await c.evaluate(`BFX.ui.go('montage');BFX.montage.ready`);
+ const cancelResult=await c.evaluate(`(async()=>{const done=BFX.montage.exportMovie('webm');setTimeout(()=>{const panel=BFX.ui.stack.at(-1);[...panel.body.querySelectorAll('button')].find(b=>b.textContent.trim()==='Отменить').click()},250);return (await done)===undefined})()`);
+ assert(cancelResult);checks.push('Cancelling an active export stops rendering without producing a file');
+ const saved=await c.evaluate(`JSON.stringify(BFX.montage.project)`);await qa.stop();await launch();c=qa.connection();await c.evaluate(`BFX.ui.go('montage');BFX.montage.ready`);
  assert.equal(await c.evaluate(`JSON.stringify(BFX.montage.project)`),saved);assert.equal(await c.evaluate(`BFX.montage.assets.length`),3);checks.push('Montage and media survive restart');
  for(const width of [1440,1024,760]){await c.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await qa.wait(200);assert(await c.evaluate(`document.documentElement.scrollWidth<=innerWidth`));}
  await shot('03-compact-editor');checks.push('Responsive editor at three widths');
