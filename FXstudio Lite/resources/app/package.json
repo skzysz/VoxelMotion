@@ -1,7 +1,7 @@
 {
   "name": "voxelmotion-desktop",
-  "productName": "VoxelMotion",
-  "version": "2.14.1",
+  "productName": "VoxelMotion Montage",
+  "version": "2.15.0-montage.1",
   "description": "VoxelMotion для Windows. Каталог эффектов Minecraft со звуком.",
   "main": "main.js",
   "private": true,
@@ -12,6 +12,7 @@
     "verify:export": "node verify-export.cjs",
     "verify:workspace": "node verify-workspace.cjs",
     "verify:interface": "node verify-interface.cjs",
+    "verify:montage": "node verify-montage.cjs",
     "verify:sound-updates": "node verify-sound-updates.cjs",
     "verify:update-download": "electron verify-update-download.cjs",
     "dist": "electron-builder --win --publish never",

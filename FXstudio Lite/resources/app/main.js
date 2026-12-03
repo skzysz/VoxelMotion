@@ -9,14 +9,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { RecoveryStore } = require('./recovery-store.cjs');
 const { AudioExporter } = require('./audio-export.cjs');
+const { MontageEncoder } = require('./montage-encoder.cjs');
 const { UpdateService } = require('./update-service.cjs');
 
 app.setName('VoxelMotion');
 // Keep the existing profile across the rename; respect explicit QA/portable profiles.
 if (!app.commandLine.hasSwitch('user-data-dir')) {
-  app.setPath('userData', path.join(app.getPath('appData'), 'FXstudio Lite'));
+  app.setPath('userData', path.join(app.getPath('appData'), app.getVersion().includes('montage')?'VoxelMotion Montage':'FXstudio Lite'));
 }
-app.setAppUserModelId('app.blockfx.lite.desktop');
+app.setAppUserModelId(app.getVersion().includes('montage')?'app.voxelmotion.montage':'app.blockfx.lite.desktop');
 protocol.registerSchemesAsPrivileged([{
   scheme: 'fxstudio',
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true }
@@ -31,6 +32,7 @@ let prefsPath;
 let blocker;
 let recovery;
 let audioExporter;
+let montageEncoder;
 let updates;
 
 function notify(channel,value) {
@@ -38,6 +40,13 @@ function notify(channel,value) {
 }
 
 function configureUpdates() {
+  if(app.getVersion().includes('montage')){
+    const state={status:'idle',version:app.getVersion(),currentVersion:app.getVersion(),mode:'development',auto:false,releaseUrl:'https://github.com/skzysz/VoxelMotion/tree/codex/montage',message:''};
+    for(const channel of ['desktop:update-state','desktop:update-check','desktop:update-auto'])handle(channel,()=>state);
+    handle('desktop:update-release',()=>shell.openExternal(state.releaseUrl));
+    handle('desktop:update-download',()=>{throw Error('Монтажная версия обновляется из отдельной ветки.');});
+    handle('desktop:update-install',()=>{throw Error('Скачайте новую монтажную сборку из отдельного релиза.');});return;
+  }
   const installed=app.isPackaged&&!process.env.PORTABLE_EXECUTABLE_FILE&&
     fs.existsSync(path.join(path.dirname(app.getPath('exe')),'Uninstall VoxelMotion.exe'));
   const updater=installed?new (require('electron-updater').NsisUpdater)({provider:'github',owner:'skzysz',repo:'VoxelMotion'}):null;
@@ -127,6 +136,9 @@ function handle(channel, handler) {
 function configureDesktopCommands() {
   const binary=app.isPackaged?path.join(process.resourcesPath,'ffmpeg','ffmpeg.exe'):require('ffmpeg-static');
   audioExporter=new AudioExporter({binary,folder:path.join(app.getPath('userData'),'temp','effect-audio'),onProgress:progress=>notify('desktop:audio-progress',progress)});
+  montageEncoder=new MontageEncoder(binary,path.join(app.getPath('userData'),'temp','montage'));
+  handle('desktop:montage-encode',job=>montageEncoder.encode(job));
+  handle('desktop:montage-cancel',id=>typeof id==='string'&&montageEncoder.cancel(id));
   handle('desktop:audio-mix',job=>audioExporter.mix(job));
   handle('desktop:audio-cancel',id=>typeof id==='string'&&audioExporter.cancel(id));
   recovery = new RecoveryStore(path.join(app.getPath('userData'), 'recovery'));
@@ -244,7 +256,7 @@ async function start() {
     keepAwake(false);
   });
   win.on('closed', () => { win = undefined; });
-  win.webContents.on('render-process-gone', () => {keepAwake(false);audioExporter.cancelAll();});
+  win.webContents.on('render-process-gone', () => {keepAwake(false);audioExporter.cancelAll();montageEncoder?.cancel();});
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
@@ -268,5 +280,5 @@ else {
     app.quit();
   });
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit',()=>audioExporter?.cancelAll());
+  app.on('will-quit',()=>{audioExporter?.cancelAll();montageEncoder?.cancel();});
 }

@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // Names consumed by the desktop workspace in index.html.
 contextBridge.exposeInMainWorld('FXDesktopAPI', {
+  encodeMontage: job => ipcRenderer.invoke('desktop:montage-encode',job),
+  cancelMontage: id => ipcRenderer.invoke('desktop:montage-cancel',id),
   updateState: () => ipcRenderer.invoke('desktop:update-state'),
   checkUpdates: () => ipcRenderer.invoke('desktop:update-check'),
   downloadUpdate: () => ipcRenderer.invoke('desktop:update-download'),

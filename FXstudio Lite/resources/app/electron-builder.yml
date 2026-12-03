@@ -1,5 +1,5 @@
-appId: app.blockfx.lite.desktop
-productName: VoxelMotion
+appId: app.voxelmotion.montage
+productName: VoxelMotion Montage
 electronDist: node_modules/electron/dist
 asar: true
 npmRebuild: false
@@ -10,6 +10,7 @@ files:
   - preload.js
   - recovery-store.cjs
   - audio-export.cjs
+  - montage-encoder.cjs
   - update-service.cjs
   - voxelmotion-icon.png
   - www/**/*
@@ -34,7 +35,7 @@ win:
     - target: portable
       arch: [x64]
 nsis:
-  artifactName: VoxelMotion-${version}-Setup.${ext}
+  artifactName: VoxelMotion-Montage-${version}-Setup.${ext}
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
@@ -44,4 +45,4 @@ nsis:
   runAfterFinish: false
   installerLanguages: [ru_RU, en_US]
 portable:
-  artifactName: VoxelMotion-${version}-Portable.${ext}
+  artifactName: VoxelMotion-Montage-${version}-Portable.${ext}
